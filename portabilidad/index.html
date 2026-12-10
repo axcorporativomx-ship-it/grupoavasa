@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#204780"><title>Portabilidad | ONEX MOBILE</title><link rel="stylesheet" href="styles.css"></head>
+<body><header><a class="brand" href="../"><span class="brand-main">ONEX</span><span class="brand-sub">M O B I L E</span></a><span class="secure">PORTABILIDAD NUMÉRICA</span></header>
+<main><section class="intro"><span class="eyebrow">CAMBIA DE COMPAÑÍA, CONSERVA TU NÚMERO</span><h1>Tu número se queda.<br><em>Tu conexión evoluciona.</em></h1><p>Completa tus datos para iniciar la solicitud de portabilidad. Te entregaremos un folio y un acuse de recepción.</p></section>
+<section class="notice"><b>Protección de tus datos</b><p>El NIP de portabilidad es confidencial. No lo enviaremos por correo ni lo guardaremos en este sitio. La recepción real de solicitudes requiere un servidor seguro autorizado.</p></section>
+<form id="portForm" autocomplete="off"><div class="form-head"><div><span class="eyebrow">SOLICITUD DIGITAL</span><h2>Datos del titular</h2></div><span class="step">01 / 01</span></div>
+<div class="fields">
+<label>Nombre completo<input name="nombre" autocomplete="name" required maxlength="120"></label>
+<label>Correo electrónico<input name="correo" type="email" autocomplete="email" required></label>
+<label>Número que deseas portar<input name="numero" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 dígitos" required></label>
+<label>Teléfono de contacto<input name="celular" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 dígitos" required></label>
+<label>IMEI del equipo<input name="imei" inputmode="numeric" pattern="[0-9]{15}" maxlength="15" placeholder="15 dígitos" required></label>
+<label>CURP<input name="curp" maxlength="18" minlength="18" placeholder="18 caracteres" required></label>
+<label>NIP de portabilidad<input name="nip" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4 dígitos" required><small>Se utiliza únicamente para validar tu solicitud; nunca se incluirá en el acuse.</small></label>
+<label>Vencimiento del NIP<input name="vencimiento" type="date" required></label>
+</div><label class="consent"><input type="checkbox" required><span>Confirmo que soy titular o cuento con autorización y acepto el aviso de privacidad para el tratamiento seguro de estos datos.</span></label>
+<button class="submit" type="submit">Generar folio y acuse PDF <span>→</span></button><p class="footnote">Modo de demostración: el formulario no transmite datos ni inicia una portabilidad real hasta conectar el servicio seguro de ONEX MOBILE.</p>
+</form><section id="result" class="result" hidden><div class="check">✓</div><h2>Acuse de demostración generado</h2><p>Tu folio local:</p><strong id="folio"></strong><p>Descarga el documento. Este folio no representa una solicitud recibida por un operador.</p><button id="pdf" class="submit">Descargar acuse PDF</button></section>
+</main><footer><a class="brand" href="../"><span class="brand-main">ONEX</span><span class="brand-sub">M O B I L E</span></a><span>© <span id="year"></span> ONEX MOBILE · Grupo AVASA</span></footer><script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script><script src="app.js"></script></body></html>
