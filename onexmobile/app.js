@@ -1,1 +1,42 @@
-const plans=[["Telcel","1.5 GB","15 días",130],["Telcel","3.5 GB","30 días",180],["Telcel","5.5 GB","30 días",230],["AT&T","2 GB","14 días",90],["AT&T","3 GB","25 días",120],["AT&T","4 GB","30 días",150],["Movistar","4.5 GB","30 días",90],["Movistar","7.5 GB","30 días",120],["Movistar","10.5 GB","30 días",150],["BAIT","Paquete eSIM","Por confirmar",100]];const $=s=>document.querySelector(s);const money=n=>new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0}).format(n);let cart=[],active="";function render(){const q=$("#search").value.toLowerCase();$("#products").innerHTML=plans.map((p,i)=>({p,i})).filter(x=>(!active||x.p[0]===active)&&x.p.join(" ").toLowerCase().includes(q)).map(({p,i})=>'<article class="plan-card"><div class="plan-top"><span class="operator-tag">'+p[0].toUpperCase()+' · eSIM</span><span class="esim-mark">eSIM</span></div><div class="plan-body"><h3>'+p[0]+' '+p[1]+'</h3><p>Conectividad móvil para tu día a día.</p><div class="plan-spec">Vigencia: '+p[2]+'</div><div class="plan-price">'+money(p[3])+'</div><button class="btn-primary" data-add="'+i+'">Agregar al carrito　+</button></div></article>').join("")||"<p>No encontramos paquetes con esa búsqueda.</p>";document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{cart.push(+b.dataset.add);drawCart();notify("Paquete agregado al carrito.")})}function drawCart(){let sum=0;$("#count").textContent=cart.length;$("#cartItems").innerHTML=cart.map((i,n)=>{const p=plans[i];sum+=p[3];return '<div class="cart-line">'+p[0]+' · '+p[1]+' — '+money(p[3])+' <button data-remove="'+n+'">Quitar</button></div>'}).join("")||"<p>Tu carrito está vacío.</p>";$("#total").textContent=money(sum);document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.remove,1);drawCart()})}function notify(t){$("#toast").textContent=t;$("#toast").style.display="block";setTimeout(()=>$("#toast").style.display="none",2200)}document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{active=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));render()});$("#search").oninput=render;$("#cartOpen").onclick=()=>{$("#cart").classList.add("open");$("#shade").classList.add("show")};$("#cartClose").onclick=$("#shade").onclick=()=>{$("#cart").classList.remove("open");$("#shade").classList.remove("show")};$("#checkout").onclick=()=>{if(!cart.length)return notify("Agrega un paquete antes de continuar.");const msg="Hola, quiero solicitar un pedido ONEX Mobile:\n"+cart.map(i=>plans[i][0]+" "+plans[i][1]+" "+money(plans[i][3])).join("\n")+"\nTotal estimado: "+money(cart.reduce((s,i)=>s+plans[i][3],0));window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank")};$("#mobileMenu").onclick=()=>$("#nav").classList.toggle("open");$("#year").textContent=new Date().getFullYear();render();drawCart();
+const plans = [
+  {id:"telcel-15d-1-5gb",operator:"Telcel",name:"1.5 GB",term:"15 días",price:89,image:"assets/telcel-1-5gb-15d.svg",description:"Paquete para mantenerte conectado durante 15 días.",features:["WhatsApp sin frontera","Facebook, Instagram y Messenger ilimitados"]},
+  {id:"telcel-30d-3-5gb",operator:"Telcel",name:"3.5 GB",term:"30 días",price:139,image:"assets/telcel-3-5gb-30d.svg",description:"Más datos para tu día a día durante 30 días.",features:["WhatsApp sin frontera","Facebook, Instagram y Messenger ilimitados"]},
+  {id:"telcel-30d-5-5gb",operator:"Telcel",name:"5.5 GB",term:"30 días",price:239,image:"assets/telcel-5-5gb-30d.svg",description:"Más capacidad para navegar durante 30 días.",features:["WhatsApp sin frontera","Facebook, Instagram y Messenger ilimitados"]},
+  {id:"bait-esim-120-saldo",operator:"BAIT",name:"eSIM con $120 de saldo",term:"Saldo incluido",price:130,image:"assets/bait-esim-130.svg",description:"eSIM BAIT con $120 MXN de saldo incluido.",features:["Incluye $120 MXN de saldo","Compatible con equipos que admiten eSIM"]}
+];
+const $ = selector => document.querySelector(selector);
+const money = value => new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0}).format(value);
+let cart=[]; let activeFilter="";
+function renderPlans(){
+ const query=($("#search")?.value||"").trim().toLowerCase();
+ const filtered=plans.map((plan,index)=>({plan,index})).filter(({plan})=>{
+  const matchFilter=!activeFilter||plan.operator===activeFilter;
+  const text=[plan.operator,plan.name,plan.term,plan.description,...plan.features].join(" ").toLowerCase();
+  return matchFilter&&text.includes(query);
+ });
+ $("#products").innerHTML=filtered.map(({plan,index})=>
+  '<article class="plan-card"><div class="plan-image-wrap"><img class="plan-media" src="'+plan.image+'" alt="'+plan.operator+": "+plan.name+", "+plan.term+'" loading="lazy"></div><div class="plan-body"><span class="plan-kicker">'+plan.operator+' · eSIM</span><h3>'+plan.name+'</h3><p>'+plan.description+'</p><div class="plan-spec">Vigencia: '+plan.term+'</div><ul class="plan-features">'+plan.features.map(feature=>"<li>"+feature+"</li>").join("")+'</ul><div class="plan-price">'+money(plan.price)+' <small>MXN</small></div><button class="btn-primary" type="button" data-add="'+index+'">Solicitar paquete <span>＋</span></button></div></article>'
+ ).join("")||'<p class="empty-catalog">No encontramos paquetes con esa búsqueda.</p>';
+ document.querySelectorAll("[data-add]").forEach(button=>button.addEventListener("click",()=>{cart.push(Number(button.dataset.add));drawCart();notify("Paquete agregado a tu solicitud.");}));
+}
+function drawCart(){
+ let total=0; $("#count").textContent=cart.length;
+ $("#cartItems").innerHTML=cart.map((index,line)=>{const plan=plans[index];total+=plan.price;return '<div class="cart-line"><span><b>'+plan.operator+'</b> · '+plan.name+'<small>'+plan.term+'</small></span><strong>'+money(plan.price)+'</strong><button type="button" data-remove="'+line+'">Quitar</button></div>';}).join("")||"<p>Tu carrito está vacío.</p>";
+ $("#total").textContent=money(total);
+ document.querySelectorAll("[data-remove]").forEach(button=>button.addEventListener("click",()=>{cart.splice(Number(button.dataset.remove),1);drawCart();}));
+}
+function notify(message){$("#toast").textContent=message;$("#toast").style.display="block";window.setTimeout(()=>{$("#toast").style.display="none";},2200);}
+document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{activeFilter=button.dataset.filter;document.querySelectorAll("[data-filter]").forEach(item=>item.classList.toggle("active",item===button));renderPlans();}));
+$("#search")?.addEventListener("input",renderPlans);
+$("#cartOpen")?.addEventListener("click",()=>{$("#cart").classList.add("open");$("#shade").classList.add("show");});
+const closeCart=()=>{$("#cart").classList.remove("open");$("#shade").classList.remove("show");};
+$("#cartClose")?.addEventListener("click",closeCart); $("#shade")?.addEventListener("click",closeCart);
+$("#checkout")?.addEventListener("click",()=>{
+ if(!cart.length){notify("Agrega un paquete antes de continuar.");return;}
+ const total=cart.reduce((sum,index)=>sum+plans[index].price,0);
+ const lines=cart.map(index=>{const p=plans[index];return p.operator+" "+p.name+" ("+p.term+") — "+money(p.price);}).join("\n");
+ const message="Hola, ONEX Mobile. Quiero solicitar estos paquetes eSIM:\n"+lines+"\nTotal estimado: "+money(total)+" MXN.\n¿Me pueden confirmar disponibilidad y los pasos de compra, por favor?";
+ window.open("https://wa.me/526567095527?text="+encodeURIComponent(message),"_blank","noopener");
+});
+$("#mobileMenu")?.addEventListener("click",()=>$("#nav").classList.toggle("open"));
+$("#year").textContent=new Date().getFullYear(); renderPlans(); drawCart();
