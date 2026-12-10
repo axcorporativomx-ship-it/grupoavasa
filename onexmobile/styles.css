@@ -35,3 +35,6 @@
   .plan-body h3{font-size:16px}
   .plan-features{font-size:10px}
 }
+
+@media(max-width:680px){.header .brand img{width:124px}}
+@media(max-width:400px){.header .brand img{width:116px}}
